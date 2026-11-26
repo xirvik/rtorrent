@@ -437,6 +437,7 @@ Manager::try_create_download(const std::string&       uri,
   f->commands().insert(f->commands().end(), commands.begin(), commands.end());
 
   f->set_start(flags & create_start);
+  f->set_edited(flags & create_edited);
   f->set_print_log(!(flags & create_quiet));
 
   if (flags & create_throw) {

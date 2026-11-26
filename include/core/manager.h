@@ -121,6 +121,7 @@ public:
   static constexpr int create_quiet    = 0b00100;
   static constexpr int create_raw_data = 0b01000;
   static constexpr int create_throw    = 0b10000;
+  static constexpr int create_edited   = 0b100000;
 
   using command_list_type = std::vector<std::string>;
 

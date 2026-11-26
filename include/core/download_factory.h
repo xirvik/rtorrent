@@ -53,6 +53,10 @@ public:
     m_session = v;
   }
 
+  void set_edited(bool v) {
+    m_edited = v;
+  }
+
   bool get_start() const {
     return m_start;
   }
@@ -99,6 +103,7 @@ private:
   std::string m_uri;
   std::string m_result;
   bool        m_session{ false };
+  bool        m_edited{ false };
   bool        m_start{ false };
   bool        m_printLog{ true };
   bool        m_immediate{ false };

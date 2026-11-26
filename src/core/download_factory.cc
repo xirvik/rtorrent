@@ -231,9 +231,7 @@ DownloadFactory::receive_success() {
       (torrent::utils::path_expand(m_uri) + ".libtorrent_resume").c_str());
 
   } else {
-    // We only allow session torrents to keep their
-    // 'rtorrent/libtorrent' sections. The "fast_resume" section
-    // should be safe to keep.
+    // Only session torrents keep their rtorrent section.
     root->erase_key("rtorrent");
   }
 
@@ -244,6 +242,9 @@ DownloadFactory::receive_success() {
     root
       ->insert_preserve_copy("libtorrent_resume", torrent::Object::create_map())
       .first->second;
+
+  if (!m_session && !m_edited)
+    torrent::resume_clear_progress(*download->download(), resumeObject);
 
   initialize_rtorrent(download, rtorrent);
 

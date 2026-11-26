@@ -524,6 +524,51 @@ initialize_command_events() {
       args, core::Manager::create_start | core::Manager::create_raw_data);
   });
 
+  CMD2_ANY_LIST("load.edited", [](const auto&, const auto& args) {
+    return apply_load(args,
+                      core::Manager::create_quiet | core::Manager::create_tied |
+                        core::Manager::create_edited);
+  });
+  CMD2_ANY_LIST("load.verbose_edited", [](const auto&, const auto& args) {
+    return apply_load(
+      args, core::Manager::create_tied | core::Manager::create_edited);
+  });
+  CMD2_ANY_LIST("load.start_edited", [](const auto&, const auto& args) {
+    return apply_load(args,
+                      core::Manager::create_quiet | core::Manager::create_tied |
+                        core::Manager::create_start |
+                        core::Manager::create_edited);
+  });
+  CMD2_ANY_LIST("load.start_verbose_edited", [](const auto&, const auto& args) {
+    return apply_load(args,
+                      core::Manager::create_tied | core::Manager::create_start |
+                        core::Manager::create_edited);
+  });
+  CMD2_ANY_LIST("load.raw_edited", [](const auto&, const auto& args) {
+    return apply_load(args,
+                      core::Manager::create_quiet |
+                        core::Manager::create_raw_data |
+                        core::Manager::create_edited);
+  });
+  CMD2_ANY_LIST("load.raw_verbose_edited", [](const auto&, const auto& args) {
+    return apply_load(
+      args, core::Manager::create_raw_data | core::Manager::create_edited);
+  });
+  CMD2_ANY_LIST("load.raw_start_edited", [](const auto&, const auto& args) {
+    return apply_load(args,
+                      core::Manager::create_quiet |
+                        core::Manager::create_start |
+                        core::Manager::create_raw_data |
+                        core::Manager::create_edited);
+  });
+  CMD2_ANY_LIST("load.raw_start_verbose_edited",
+                [](const auto&, const auto& args) {
+                  return apply_load(args,
+                                    core::Manager::create_start |
+                                      core::Manager::create_raw_data |
+                                      core::Manager::create_edited);
+                });
+
   CMD2_ANY_VALUE("close_low_diskspace", [](const auto&, const auto& arg) {
     return apply_close_low_diskspace(arg);
   });
