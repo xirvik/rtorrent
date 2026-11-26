@@ -106,11 +106,12 @@ DownloadList::find_hex_ptr(const char* hash) {
 }
 
 Download*
-DownloadList::create(torrent::Object* obj) {
+DownloadList::create(torrent::Object* obj, bool is_session) {
   torrent::Download download;
 
   try {
-    download = torrent::download_add(obj);
+    download = is_session ? torrent::download_add_session(obj)
+                          : torrent::download_add(obj);
 
   } catch (torrent::local_error& e) {
     delete obj;
@@ -127,7 +128,7 @@ DownloadList::create(torrent::Object* obj) {
 }
 
 Download*
-DownloadList::create(std::istream* str) {
+DownloadList::create(std::istream* str, bool is_session) {
   torrent::Object*  object = new torrent::Object;
   torrent::Download download;
 
@@ -142,7 +143,8 @@ DownloadList::create(std::istream* str) {
   }
 
   try {
-    download = torrent::download_add(object);
+    download = is_session ? torrent::download_add_session(object)
+                          : torrent::download_add(object);
   } catch (torrent::local_error& e) {
     delete object;
 

@@ -193,8 +193,8 @@ DownloadFactory::receive_success() {
 
   try {
     download = m_stream != nullptr
-                 ? m_manager->download_list()->create(m_stream)
-                 : m_manager->download_list()->create(m_object);
+                 ? m_manager->download_list()->create(m_stream, m_session)
+                 : m_manager->download_list()->create(m_object, m_session);
   } catch (const torrent::input_error& e) {
     m_object = nullptr;
     receive_failed(e.what());
