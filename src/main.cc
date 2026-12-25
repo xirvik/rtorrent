@@ -169,8 +169,17 @@ load_session_torrents() {
       delete f;
     });
 
-    f->load(entries.path() + entry.d_name);
-    f->commit();
+    const std::string path = entries.path() + entry.d_name;
+
+    try {
+      f->load(path);
+      f->commit();
+    } catch (const torrent::input_error& e) {
+      lt_log_print(torrent::LOG_ERROR,
+                   "Skipped session file '%s': %s",
+                   path.c_str(),
+                   e.what());
+    }
   }
 
   // Hash torrents
