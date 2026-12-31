@@ -8,6 +8,7 @@
 #include <sstream>
 #include <unistd.h>
 #include <sys/select.h>
+#include <sys/stat.h>
 #include <fnmatch.h>
 #include <torrent/utils/resume.h>
 #include <torrent/object.h>
@@ -362,6 +363,20 @@ path_expand(std::vector<std::string>* paths, const std::string& pattern) {
       continue;
 
     // Special case for ".."?
+
+    if (pattern.find_first_of("*?[\\") == std::string::npos) {
+      for (const auto& itr : currentCache) {
+        auto path = itr.path() + (itr.path() == "/" ? "" : "/") + pattern;
+        struct stat st;
+
+        if (::lstat(expand_path(path).c_str(), &st) == 0)
+          nextCache.push_back(utils::Directory(path));
+      }
+
+      currentCache.clear();
+      currentCache.swap(nextCache);
+      continue;
+    }
 
     for (auto& itr : currentCache) {
       // Only include filenames starting with '.' if the pattern

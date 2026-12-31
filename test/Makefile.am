@@ -33,6 +33,8 @@ rtorrent_Test_Common = \
 	helpers/utils.h
 
 rtorrent_Test_Core_SOURCES = $(rtorrent_Test_Common) \
+	core/test_path_expand.cc \
+	core/test_path_expand.h \
 	core/test_view.cc \
 	core/test_view.h
 
