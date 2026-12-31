@@ -77,26 +77,31 @@ WindowDownloadList::redraw() {
 
   schedule_update();
 
-  m_canvas->erase();
-
-  if (m_view == NULL)
+  if (m_view == NULL) {
+    m_canvas->clear_lines(0);
     return;
+  }
 
-  m_canvas->print(0, 0, "%s", ("[View: " + m_view->name() + (m_view->get_filter_temp().is_empty() ? "" : " (filtered)") + "]").c_str());
+  const std::string header = "[View: " + m_view->name() + (m_view->get_filter_temp().is_empty() ? "" : " (filtered)") + "]";
 
-  if (m_view->empty_visible() || m_canvas->width() < 5 || m_canvas->height() < 2)
+  if (m_view->empty_visible() || m_canvas->width() < 5 || m_canvas->height() < 2) {
+    m_canvas->print_line(0, header, "", 0, A_NORMAL, 0);
+    m_canvas->clear_lines(1);
     return;
+  }
 
   // show "X of Y"
+  char position[32] = "";
+
   if (m_canvas->width() > 16 + 8 + m_view->name().length()) {
     int item_idx = m_view->focus() - m_view->begin_visible();
     if (item_idx == int(m_view->size()))
-      m_canvas->print(m_canvas->width() - 16, 0, "[ none of %-5d]", m_view->size());
+      snprintf(position, sizeof(position), "[ none of %-5d]", int(m_view->size()));
     else
-      m_canvas->print(m_canvas->width() - 16, 0, "[%5d of %-5d]", item_idx + 1, m_view->size());
+      snprintf(position, sizeof(position), "[%5d of %-5d]", item_idx + 1, int(m_view->size()));
   }
 
-  m_canvas->set_attr(0, 0, -1, RCOLOR_TITLE);
+  m_canvas->print_line(0, header, position, 0, RCOLOR_TITLE);
 
   const std::string layout_name = rpc::call_command_string("ui.torrent_list.layout");
 
@@ -122,43 +127,41 @@ WindowDownloadList::redraw() {
     print_download_column_compact(buffer.data(), last);
 
     m_canvas->set_default_attributes(A_BOLD);
-    m_canvas->print(0, pos++, "  %s", buffer.data());
+    m_canvas->print_line(pos++, std::string("  ") + buffer.data(), "", 0, A_BOLD, 0);
   }
 
   if (layout_name == "full") {
     while (range.first != range.second) {
       bool      is_focused  = range.first == m_view->focus();
-      char      focus_char  = is_focused ? '*' : ' ';
+      auto      prefix      = std::string(is_focused ? "* " : "  ");
       ColorKind focus_color = is_focused ? RCOLOR_FOCUS : RCOLOR_LABEL;
       auto      attr_color  = get_attr_color(range.first);
 
       print_download_title(buffer.data(), last, range.first->get());
-      m_canvas->print(0, pos, "%c %s", focus_char, buffer.data());
-      m_canvas->set_attr(2, pos++, -1, attr_color.first, attr_color.second);
+      m_canvas->print_line(pos++, prefix + buffer.data(), "", 2, attr_color.first, attr_color.second);
 
       print_download_info_full(buffer.data(), last, range.first->get());
-      m_canvas->print(0, pos, "%c %s", focus_char, buffer.data());
-      m_canvas->set_attr(2, pos++, -1, focus_color);
+      m_canvas->print_line(pos++, prefix + buffer.data(), "", 2, focus_color);
 
       print_download_status(buffer.data(), last, range.first->get());
-      m_canvas->print(0, pos, "%c %s", focus_char, buffer.data());
-      m_canvas->set_attr(2, pos++, -1, focus_color);
+      m_canvas->print_line(pos++, prefix + buffer.data(), "", 2, focus_color);
 
       range.first++;
     }
 
   } else {
     while (range.first != range.second) {
-      char focus_char = range.first == m_view->focus() ? '*' : ' ';
+      auto prefix     = std::string(range.first == m_view->focus() ? "* " : "  ");
       auto attr_color = get_attr_color(range.first);
 
       print_download_info_compact(buffer.data(), last, range.first->get());
-      m_canvas->print(0, pos, "%c %s", focus_char, buffer.data());
-      m_canvas->set_attr(2, pos++, -1, attr_color.first, attr_color.second);
+      m_canvas->print_line(pos++, prefix + buffer.data(), "", 2, attr_color.first, attr_color.second);
 
       range.first++;
     }
   }
+
+  m_canvas->clear_lines(pos);
 }
 
 } // namespace display

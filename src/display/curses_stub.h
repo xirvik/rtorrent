@@ -80,6 +80,9 @@ inline int     redrawwin(WINDOW*) { return 0; }
 inline int     werase(WINDOW*) { return 0; }
 inline int     wmove(WINDOW*, int, int) { return 0; }
 inline int     vw_printw(WINDOW*, char*, va_list) { return 0; }
+inline int     wclrtoeol(WINDOW*) { return 0; }
+inline int     waddstr(WINDOW*, const char*) { return 0; }
+inline int     mvwaddstr(WINDOW*, int, int, const char*) { return 0; }
 inline int     waddch(WINDOW*, const chtype) { return 0; }
 inline int     mvwaddch(WINDOW*, int, int, const chtype) { return 0; }
 inline int     mvwchgat(WINDOW*, int, int, int, attr_t, short, const void*) { return 0; }

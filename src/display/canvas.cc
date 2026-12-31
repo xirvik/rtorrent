@@ -1,5 +1,6 @@
 #include "config.h"
 
+#include <algorithm>
 #include <sys/ioctl.h>
 #include <termios.h>
 #include <torrent/exceptions.h>
@@ -36,9 +37,51 @@ Canvas::~Canvas() {
 void
 Canvas::resize(int x, int y, int w, int h) {
   if (!m_daemon) {
+    m_lines.clear();
     wresize(m_window, h, w);
     mvwin(m_window, y, x);
   }
+}
+
+void
+Canvas::print_line(unsigned int y, const std::string& left, const std::string& right, unsigned int attr_x, int attr, int color) {
+  if (m_daemon || y >= height())
+    return;
+
+  m_lines.resize(height());
+
+  Line line{left, right, attr_x, attr, color};
+
+  if (m_lines[y] == line)
+    return;
+
+  wmove(m_window, y, 0);
+  wclrtoeol(m_window);
+  waddstr(m_window, left.c_str());
+
+  if (!right.empty() && right.size() <= width())
+    mvwaddstr(m_window, y, width() - right.size(), right.c_str());
+
+  unsigned int end = get_y() + (get_x() != 0);
+
+  for (unsigned int i = y + 1; i < std::min<unsigned int>(end, m_lines.size()); i++)
+    m_lines[i].reset();
+
+  mvwchgat(m_window, y, attr_x, -1, attr, color, NULL);
+
+  m_lines[y] = std::move(line);
+}
+
+void
+Canvas::print_line(unsigned int y, const std::string& left, const std::string& right, unsigned int attr_x, ColorKind k) {
+  if (!m_daemon)
+    print_line(y, left, right, attr_x, m_attr_map[k], k);
+}
+
+void
+Canvas::clear_lines(unsigned int first) {
+  for (unsigned int y = first; y < height(); y++)
+    print_line(y, std::string(), std::string(), 0, A_NORMAL, 0);
 }
 
 void

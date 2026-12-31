@@ -15,23 +15,21 @@ void
 WindowStatusbar::redraw() {
   schedule_update();
 
-  m_canvas->erase();
-
   std::vector<char> buffer(m_canvas->width() + 1);
-  char* position;
   char* last = buffer.data() + m_canvas->width();
 
-  position = print_status_info(buffer.data(), last);
-  m_canvas->print(0, 0, "%s", buffer.data());
+  char* position = print_status_info(buffer.data(), last);
+  std::string info(buffer.data());
+  std::string extra;
 
   last = last - (position - buffer.data());
 
   if (last > buffer.data()) {
-    position = print_status_extra(buffer.data(), last);
-    m_canvas->print(m_canvas->width() - (position - buffer.data()), 0, "%s", buffer.data());
+    print_status_extra(buffer.data(), last);
+    extra = buffer.data();
   }
 
-  m_canvas->set_attr(0, 0, -1, RCOLOR_FOOTER);
+  m_canvas->print_line(0, info, extra, 0, RCOLOR_FOOTER);
 
   m_lastTick = control->tick();
 }

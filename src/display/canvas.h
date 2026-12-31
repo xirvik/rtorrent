@@ -2,6 +2,7 @@
 #define RTORRENT_DISPLAY_CANVAS_H
 
 #include <cstdarg>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -48,6 +49,10 @@ public:
   void print_char(const chtype ch);
   void print_char(unsigned int x, unsigned int y, const chtype ch);
 
+  void print_line(unsigned int y, const std::string& left, const std::string& right, unsigned int attr_x, int attr, int color);
+  void print_line(unsigned int y, const std::string& left, const std::string& right, unsigned int attr_x, ColorKind k);
+  void clear_lines(unsigned int first);
+
   void set_attr(unsigned int x, unsigned int y, unsigned int n, int attr, int color);
   void set_attr(unsigned int x, unsigned int y, unsigned int n, ColorKind k);
   void set_default_attributes(int attr);
@@ -69,6 +74,16 @@ public:
   static const attributes_map& attr_map() { return m_attr_map; }
 
 private:
+  struct Line {
+    std::string  left;
+    std::string  right;
+    unsigned int attr_x{};
+    int          attr{};
+    int          color{};
+
+    bool operator==(const Line&) const = default;
+  };
+
   Canvas(const Canvas&);
   void        operator=(const Canvas&);
 
@@ -79,6 +94,7 @@ private:
   static std::unordered_map<int, int> m_attr_map;
 
   WINDOW*                             m_window;
+  std::vector<std::optional<Line>>    m_lines;
 };
 
 inline void
@@ -112,6 +128,7 @@ Canvas::redraw_std() {
 inline void
 Canvas::resize(int w, int h) {
   if (!m_daemon) {
+    m_lines.clear();
     wresize(m_window, h, w);
   }
 }
@@ -184,6 +201,7 @@ Canvas::move(unsigned int x, unsigned int y) {
 inline void
 Canvas::erase() {
   if (!m_daemon) {
+    m_lines.clear();
     werase(m_window);
   }
 }
