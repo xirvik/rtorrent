@@ -70,6 +70,8 @@ Manager::receive_update() {
   Canvas::do_update();
 
   m_time_last_update = torrent::this_thread::cached_time();
+
+  torrent::this_thread::scheduler()->erase(&m_task_update);
   schedule_update(50ms);
 }
 
